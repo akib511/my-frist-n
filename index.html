@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ElectroMart – Bangladesh's premier electrical equipment store. Shop wires, switches, breakers, LED lights, fans, and industrial tools." />
+  <meta name="keywords" content="electrical equipment, wires, switches, LED lights, circuit breakers, fans, power tools, Bangladesh" />
+  <meta name="author" content="ElectroMart" />
+  <title>ElectroMart – Premium Electrical Equipment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="light-mode" data-page="home">
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="33,4 10,34 28,34 27,56 50,26 32,26" fill="#FF6B00"/>
+        </svg>
+        <span>ElectroMart</span>
+      </div>
+      <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- ========== CART SIDEBAR ========== -->
+  <aside id="cartSidebar" class="cart-sidebar" aria-label="Shopping Cart" role="dialog" aria-modal="true">
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-panel">
+      <div class="cart-header">
+        <h2>Your Cart <span id="cartBadgeSidebar" class="badge">0</span></h2>
+        <button id="closeCart" class="btn-icon" aria-label="Close cart">✕</button>
+      </div>
+      <div class="cart-items" id="cartItemsList">
+        <div class="cart-empty" id="cartEmpty">
+          <svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="38" stroke="var(--border)" stroke-width="2"/><path d="M22 28h4l5 22h18l4-14H30" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="54" r="2.5" fill="var(--accent-orange)"/><circle cx="47" cy="54" r="2.5" fill="var(--accent-orange)"/></svg>
+          <p>Your cart is empty</p>
+          <button class="btn-primary" onclick="navigate('products')">Shop Now</button>
+        </div>
+      </div>
+      <div class="cart-footer" id="cartFooter" style="display:none;">
+        <div class="cart-subtotal">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">৳0</span>
+        </div>
+        <div class="cart-subtotal">
+          <span>Shipping</span>
+          <span>FREE</span>
+        </div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">৳0</span>
+        </div>
+        <button class="btn-primary btn-full" onclick="showToast('Checkout coming soon!','info')">Proceed to Checkout</button>
+        <button class="btn-ghost btn-full" onclick="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== PRODUCT MODAL ========== -->
+  <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST NOTIFICATION ========== -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ========== NAVIGATION ========== -->
+  <header id="navbar" class="navbar">
+    <div class="nav-container">
+      <!-- Logo -->
+      <a href="#" class="nav-logo" onclick="navigate('home')">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="22,2 6,22 18,22 17,38 34,18 22,18" fill="#FF6B00"/>
+        </svg>
+        <span>Electro<strong>Mart</strong></span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="nav-search">
+        <input type="text" id="searchInput" placeholder="Search for products, brands..." autocomplete="off" aria-label="Search products" />
+        <button class="search-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="nav-links" id="navLinks" role="navigation" aria-label="Main navigation">
+        <a href="#" class="nav-link active" data-page="home" onclick="navigate('home')">Home</a>
+        <a href="#" class="nav-link" data-page="products" onclick="navigate('products')">Products</a>
+        <a href="#" class="nav-link" data-page="about" onclick="navigate('about')">About</a>
+        <a href="#" class="nav-link" data-page="contact" onclick="navigate('contact')">Contact</a>
+      </nav>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <button class="btn-icon theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn-icon cart-btn" id="cartBtn" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main id="mainContent">
+
+    <!-- ===== HOME PAGE ===== -->
+    <section id="page-home" class="page active">
+
+      <!-- HERO -->
+      <section class="hero" aria-label="Hero banner">
+        <!-- Animated circuit SVG background -->
+        <svg class="circuit-bg" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="circuit-path" d="M0,300 L100,300 L100,150 L300,150 L300,300 L500,300 L500,100 L700,100 L700,400 L900,400 L900,200 L1100,200 L1100,350 L1300,350 L1300,300 L1440,300" stroke="#1E5FFF" stroke-width="1.5" fill="none" opacity="0.3"/>
+          <path class="circuit-path-2" d="M0,450 L200,450 L200,250 L400,250 L400,450 L600,450 L600,150 L800,150 L800,500 L1000,500 L1000,300 L1200,300 L1200,450 L1440,450" stroke="#FF6B00" stroke-width="1" fill="none" opacity="0.2"/>
+          <circle class="circuit-dot" cx="100" cy="300" r="4" fill="#1E5FFF" opacity="0.6"/>
+          <circle class="circuit-dot" cx="300" cy="150" r="4" fill="#FF6B00" opacity="0.6"/>
+          <circle class="circuit-dot" cx="500" cy="300" r="4" fill="#1E5FFF" opacity="0.6"/>
+          <circle class="circuit-dot" cx="700" cy="100" r="4" fill="#FF6B00" opacity="0.6"/>
+          <circle class="circuit-dot" cx="900" cy="400" r="4" fill="#1E5FFF" opacity="0.6"/>
+          <circle class="circuit-dot" cx="1100" cy="200" r="4" fill="#FF6B00" opacity="0.6"/>
+          <circle class="circuit-dot" cx="1300" cy="350" r="4" fill="#1E5FFF" opacity="0.6"/>
+        </svg>
+
+        <div class="hero-content">
+          <div class="hero-text">
+            <span class="hero-eyebrow">Bangladesh's #1 Electrical Store</span>
+            <h1 class="hero-headline">
+              Power Your World<br/>
+              <span class="hero-accent">with Precision</span>
+            </h1>
+            <p class="hero-sub">Premium electrical equipment for homes, offices, and industries. Trusted by 50,000+ customers across Bangladesh.</p>
+            <div class="hero-cta">
+              <button class="btn-primary btn-lg" onclick="navigate('products')">Shop Now</button>
+              <button class="btn-outline btn-lg" onclick="scrollToSection('categories')">Browse Categories</button>
+            </div>
+            <div class="hero-stats">
+              <div class="stat"><strong>50K+</strong><span>Customers</span></div>
+              <div class="stat-divider"></div>
+              <div class="stat"><strong>2000+</strong><span>Products</span></div>
+              <div class="stat-divider"></div>
+              <div class="stat"><strong>15+</strong><span>Brands</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-card-float hero-card-1">
+              <svg viewBox="0 0 60 60"><polygon points="33,4 10,34 28,34 27,56 50,26 32,26" fill="#FF6B00"/></svg>
+              <div><strong>Free Shipping</strong><span>Orders over ৳2,000</span></div>
+            </div>
+            <div class="hero-card-float hero-card-2">
+              <svg viewBox="0 0 60 60"><path d="M30 10 L50 30 L30 50 L10 30 Z" fill="none" stroke="#1E5FFF" stroke-width="3"/><circle cx="30" cy="30" r="8" fill="#1E5FFF"/></svg>
+              <div><strong>Certified Products</strong><span>ISO & BDS Approved</span></div>
+            </div>
+            <div class="hero-image-wrap">
+              <div class="hero-glow"></div>
+              <div class="hero-product-showcase">
+                <div class="showcase-item showcase-1">
+                  <div class="showcase-icon">⚡</div>
+                  <span>Wires</span>
+                </div>
+                <div class="showcase-item showcase-2">
+                  <div class="showcase-icon">💡</div>
+                  <span>LED Lights</span>
+                </div>
+                <div class="showcase-item showcase-3">
+                  <div class="showcase-icon">🔌</div>
+                  <span>Switches</span>
+                </div>
+                <div class="showcase-item showcase-4">
+                  <div class="showcase-icon">🔧</div>
+                  <span>Tools</span>
+                </div>
+                <div class="showcase-center">
+                  <svg viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="55" stroke="#1E5FFF" stroke-width="1.5" stroke-dasharray="8 4" opacity="0.4"/>
+                    <circle cx="60" cy="60" r="40" stroke="#FF6B00" stroke-width="1" stroke-dasharray="4 6" opacity="0.3"/>
+                    <polygon points="66,18 30,66 54,66 54,102 90,54 66,54" fill="#FF6B00"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="scroll-indicator" aria-hidden="true">
+          <div class="scroll-dot"></div>
+        </div>
+      </section>
+
+      <!-- TRUST BAR -->
+      <section class="trust-bar" aria-label="Trust indicators">
+        <div class="container">
+          <div class="trust-items">
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <span>Free Delivery Over ৳2,000</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>2-Year Warranty</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3z"/></svg>
+              <span>Secure Payments</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>24/7 Support</span>
+            </div>
+            <div class="trust-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.01"/></svg>
+              <span>Easy Returns</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES SECTION -->
+      <section class="section categories-section" id="categories" aria-labelledby="cat-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Browse By</span>
+            <h2 id="cat-heading" class="section-title">Product Categories</h2>
+            <p class="section-sub">Everything you need for electrical installations, from home wiring to industrial setups.</p>
+          </div>
+          <div class="categories-grid" id="categoriesGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED PRODUCTS -->
+      <section class="section featured-section" aria-labelledby="feat-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Hand-Picked</span>
+            <h2 id="feat-heading" class="section-title">Featured Products</h2>
+            <p class="section-sub">Our experts' top picks for quality and value.</p>
+          </div>
+          <div class="products-grid" id="featuredGrid">
+            <!-- Populated by JS -->
+          </div>
+          <div class="section-cta">
+            <button class="btn-primary" onclick="navigate('products')">View All Products →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEST SELLERS -->
+      <section class="section bestseller-section" aria-labelledby="best-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Top Rated</span>
+            <h2 id="best-heading" class="section-title">Best Sellers</h2>
+            <p class="section-sub">The most loved products by our customers this month.</p>
+          </div>
+          <div class="bestseller-tabs">
+            <button class="tab active" data-tab="all">All</button>
+            <button class="tab" data-tab="wires">Wires</button>
+            <button class="tab" data-tab="lights">Lights</button>
+            <button class="tab" data-tab="switches">Switches</button>
+          </div>
+          <div class="products-grid" id="bestsellerGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PROMO BANNER -->
+      <section class="promo-banner" aria-label="Promotional offer">
+        <div class="container">
+          <div class="promo-inner">
+            <div class="promo-text">
+              <span class="promo-tag">Limited Time Offer</span>
+              <h2>Up to 30% Off on LED Lights & Fans</h2>
+              <p>Stock up on energy-saving products before the deal ends. Verified quality, unbeatable prices.</p>
+              <button class="btn-primary" onclick="filterAndGo('LED Lights')">Shop the Deal</button>
+            </div>
+            <div class="promo-visual" aria-hidden="true">
+              <div class="promo-badge">
+                <span class="promo-pct">30%</span>
+                <span>OFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      <section class="section testimonials-section" aria-labelledby="test-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">What People Say</span>
+            <h2 id="test-heading" class="section-title">Customer Reviews</h2>
+          </div>
+          <div class="testimonials-grid" id="testimonialsGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- NEWSLETTER -->
+      <section class="newsletter-section" aria-labelledby="news-heading">
+        <div class="container">
+          <div class="newsletter-inner">
+            <div class="newsletter-text">
+              <h2 id="news-heading">Stay Wired In</h2>
+              <p>Get the latest deals, new arrivals, and electrical tips — straight to your inbox.</p>
+            </div>
+            <form class="newsletter-form" id="newsletterForm" onsubmit="handleNewsletter(event)">
+              <input type="email" placeholder="Enter your email address" required aria-label="Email address" />
+              <button type="submit" class="btn-primary">Subscribe</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </section><!-- end #page-home -->
+
+    <!-- ===== PRODUCTS PAGE ===== -->
+    <section id="page-products" class="page">
+      <div class="page-hero-mini">
+        <div class="container">
+          <h1>All Products</h1>
+          <p>Browse our complete catalogue of electrical equipment</p>
+        </div>
+      </div>
+      <div class="container">
+        <div class="products-layout">
+          <!-- Sidebar Filters -->
+          <aside class="filter-sidebar" aria-label="Product filters">
+            <div class="filter-group">
+              <h3>Categories</h3>
+              <div class="filter-options" id="filterCategories">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <div class="filter-group">
+              <h3>Price Range</h3>
+              <div class="price-range">
+                <input type="range" id="priceRange" min="0" max="50000" value="50000" step="500" aria-label="Maximum price" />
+                <div class="price-labels">
+                  <span>৳0</span>
+                  <span id="priceValue">৳50,000</span>
+                </div>
+              </div>
+            </div>
+            <div class="filter-group">
+              <h3>Rating</h3>
+              <div class="filter-options">
+                <label class="filter-label"><input type="radio" name="rating" value="0" checked /> All Ratings</label>
+                <label class="filter-label"><input type="radio" name="rating" value="4" /> 4★ & above</label>
+                <label class="filter-label"><input type="radio" name="rating" value="4.5" /> 4.5★ & above</label>
+              </div>
+            </div>
+            <button class="btn-outline btn-full" onclick="resetFilters()">Reset Filters</button>
+          </aside>
+
+          <!-- Products Main -->
+          <div class="products-main">
+            <div class="products-toolbar">
+              <p class="product-count" id="productCount">Showing all products</p>
+              <select id="sortSelect" class="sort-select" aria-label="Sort products">
+                <option value="default">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Top Rated</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </div>
+            <div class="products-grid" id="allProductsGrid">
+              <!-- Populated by JS -->
+            </div>
+            <div class="no-results" id="noResults" style="display:none;">
+              <svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="38" stroke="var(--border)" stroke-width="2"/><path d="M28 40 h24 M40 28 v24" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"/></svg>
+              <h3>No products found</h3>
+              <p>Try adjusting your filters or search term.</p>
+              <button class="btn-primary" onclick="resetFilters()">Clear Filters</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- end #page-products -->
+
+    <!-- ===== ABOUT PAGE ===== -->
+    <section id="page-about" class="page">
+      <div class="page-hero-mini">
+        <div class="container">
+          <h1>About ElectroMart</h1>
+          <p>Our story, mission, and the team behind the spark</p>
+        </div>
+      </div>
+      <div class="container about-content">
+        <div class="about-grid">
+          <div class="about-text">
+            <span class="section-eyebrow">Since 2010</span>
+            <h2>Bangladesh's Trusted Electrical Partner</h2>
+            <p>ElectroMart was founded in 2010 with a single goal: make quality electrical equipment accessible to every home and business in Bangladesh. What started as a small shop in Dhaka has grown into the country's most trusted electrical e-commerce platform, serving over 50,000 customers nationwide.</p>
+            <p>We partner directly with certified manufacturers to cut out the middleman, ensuring you get genuine, high-quality products at fair prices. Every product on our platform is tested for safety compliance with BDS and ISO standards.</p>
+            <div class="about-stats">
+              <div class="about-stat"><strong>14+</strong><span>Years in Business</span></div>
+              <div class="about-stat"><strong>50K+</strong><span>Happy Customers</span></div>
+              <div class="about-stat"><strong>2000+</strong><span>Products Listed</span></div>
+              <div class="about-stat"><strong>64</strong><span>Districts Served</span></div>
+            </div>
+          </div>
+          <div class="about-visual">
+            <div class="about-card">
+              <div class="about-icon">⚡</div>
+              <h3>Our Mission</h3>
+              <p>Electrify Bangladesh with safe, affordable, and reliable electrical solutions for every need.</p>
+            </div>
+            <div class="about-card">
+              <div class="about-icon">🔒</div>
+              <h3>Quality Promise</h3>
+              <p>All products carry genuine certifications. No fakes, no compromises on safety.</p>
+            </div>
+            <div class="about-card">
+              <div class="about-icon">🚀</div>
+              <h3>Fast Delivery</h3>
+              <p>Next-day delivery in Dhaka, and within 3–5 days anywhere in Bangladesh.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-section">
+          <div class="section-header">
+            <span class="section-eyebrow">The People</span>
+            <h2 class="section-title">Meet Our Team</h2>
+          </div>
+          <div class="team-grid">
+            <div class="team-card">
+              <div class="team-avatar" style="background: linear-gradient(135deg, #1E5FFF, #FF6B00);">AH</div>
+              <h4>Arif Hossain</h4>
+              <span>Founder & CEO</span>
+              <p>15 years in electrical engineering and business development.</p>
+            </div>
+            <div class="team-card">
+              <div class="team-avatar" style="background: linear-gradient(135deg, #FF6B00, #1E5FFF);">RA</div>
+              <h4>Rashida Akter</h4>
+              <span>Head of Products</span>
+              <p>Ensures every product meets our strict quality standards.</p>
+            </div>
+            <div class="team-card">
+              <div class="team-avatar" style="background: linear-gradient(135deg, #0A1628, #1E5FFF);">MR</div>
+              <h4>Mahmudul Rana</h4>
+              <span>Lead Engineer</span>
+              <p>Expert in industrial electrical systems and certifications.</p>
+            </div>
+            <div class="team-card">
+              <div class="team-avatar" style="background: linear-gradient(135deg, #1E5FFF, #0A1628);">TK</div>
+              <h4>Tanzia Karim</h4>
+              <span>Customer Success</span>
+              <p>Dedicated to making every customer experience exceptional.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- end #page-about -->
+
+    <!-- ===== CONTACT PAGE ===== -->
+    <section id="page-contact" class="page">
+      <div class="page-hero-mini">
+        <div class="container">
+          <h1>Get In Touch</h1>
+          <p>We're here to help with any questions or concerns</p>
+        </div>
+      </div>
+      <div class="container contact-content">
+        <div class="contact-grid">
+          <div class="contact-info">
+            <h2>Contact Information</h2>
+            <p>Reach out to us through any channel — we typically respond within 2 hours during business hours.</p>
+            <div class="contact-items">
+              <div class="contact-item">
+                <div class="contact-icon">📍</div>
+                <div>
+                  <strong>Address</strong>
+                  <span>42, Elephant Road, Dhaka-1205, Bangladesh</span>
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <div>
+                  <strong>Phone</strong>
+                  <span>+880 1700-123456</span>
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon">✉️</div>
+                <div>
+                  <strong>Email</strong>
+                  <span>support@electromart.com.bd</span>
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon">🕐</div>
+                <div>
+                  <strong>Business Hours</strong>
+                  <span>Sat–Thu: 9AM – 8PM | Fri: 2PM – 8PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <form class="contact-form" id="contactForm" onsubmit="handleContact(event)">
+            <h2>Send a Message</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Your Name</label>
+                <input type="text" id="contactName" placeholder="e.g. Rahim Uddin" required />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">Email Address</label>
+                <input type="email" id="contactEmail" placeholder="you@example.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contactPhone">Phone (Optional)</label>
+              <input type="tel" id="contactPhone" placeholder="+880 ..." />
+            </div>
+            <div class="form-group">
+              <label for="contactSubject">Subject</label>
+              <select id="contactSubject">
+                <option>Order Inquiry</option>
+                <option>Product Question</option>
+                <option>Return/Refund</option>
+                <option>Bulk Order</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contactMessage">Message</label>
+              <textarea id="contactMessage" rows="5" placeholder="Describe your question or concern..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary btn-full">Send Message →</button>
+          </form>
+        </div>
+      </div>
+    </section><!-- end #page-contact -->
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-main">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#" class="nav-logo" onclick="navigate('home')">
+              <svg viewBox="0 0 40 40" fill="none"><polygon points="22,2 6,22 18,22 17,38 34,18 22,18" fill="#FF6B00"/></svg>
+              <span>Electro<strong>Mart</strong></span>
+            </a>
+            <p>Bangladesh's most trusted electrical equipment platform. Quality products, certified safety, fast delivery.</p>
+            <div class="footer-socials">
+              <a href="#" aria-label="Facebook" class="social-link">f</a>
+              <a href="#" aria-label="Twitter" class="social-link">𝕏</a>
+              <a href="#" aria-label="Instagram" class="social-link">in</a>
+              <a href="#" aria-label="YouTube" class="social-link">▶</a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="#" onclick="navigate('home')">Home</a></li>
+              <li><a href="#" onclick="navigate('products')">All Products</a></li>
+              <li><a href="#" onclick="navigate('about')">About Us</a></li>
+              <li><a href="#" onclick="navigate('contact')">Contact Us</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categories</h4>
+            <ul>
+              <li><a href="#" onclick="filterAndGo('Electrical Wires')">Electrical Wires</a></li>
+              <li><a href="#" onclick="filterAndGo('Switches & Sockets')">Switches & Sockets</a></li>
+              <li><a href="#" onclick="filterAndGo('Circuit Breakers')">Circuit Breakers</a></li>
+              <li><a href="#" onclick="filterAndGo('LED Lights')">LED Lights</a></li>
+              <li><a href="#" onclick="filterAndGo('Fans')">Fans</a></li>
+              <li><a href="#" onclick="filterAndGo('Industrial Equipment')">Industrial Equipment</a></li>
+              <li><a href="#" onclick="filterAndGo('Power Tools')">Power Tools</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Customer Care</h4>
+            <ul>
+              <li><a href="#">FAQs</a></li>
+              <li><a href="#">Shipping Policy</a></li>
+              <li><a href="#">Returns & Refunds</a></li>
+              <li><a href="#">Warranty Info</a></li>
+              <li><a href="#">Bulk Orders</a></li>
+              <li><a href="#">Track Order</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2024 ElectroMart. All rights reserved. | Designed with ⚡ in Bangladesh</p>
+        <div class="payment-badges">
+          <span class="pay-badge">bKash</span>
+          <span class="pay-badge">Nagad</span>
+          <span class="pay-badge">VISA</span>
+          <span class="pay-badge">MasterCard</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+echo "# my-github" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/akib511/my-github.git
+git push -u origin main
